@@ -109,6 +109,9 @@ impl Constants {
 fn build(template: String) -> Document {
     let mut doc = Document::new(template);
     doc.operator("partial", 2, |args| partial(&args[0], &args[1]));
+    doc.operator("evaluated_at", 3, |args| {
+        Expr::evaluated_at(&args[0], &args[1], &args[2])
+    });
     // Integral with bounds: `definite_integral(lower, upper, integrand, variable)`.
     doc.operator("definite_integral", 4, |args| {
         Expr::definite_integral(&args[0], &args[1], &args[2], &args[3])

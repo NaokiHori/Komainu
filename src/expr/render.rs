@@ -47,7 +47,8 @@ impl Expr {
             }
             | ExprKind::Sqrt(_)
             | ExprKind::Delimited { .. }
-            | ExprKind::Evaluated { .. }
+            | ExprKind::EvaluatedAt { .. }
+            | ExprKind::EvaluatedBetween { .. }
             | ExprKind::Subscript { .. }
             | ExprKind::Symbol(_) => precedence::ATOM,
         }
@@ -134,7 +135,10 @@ impl std::fmt::Display for Expr {
                     )
                 }
             },
-            ExprKind::Evaluated { body, lower, upper } => {
+            ExprKind::EvaluatedAt { body, variable, at } => {
+                write!(f, r"{{\left. {body} \right|_{{{variable} = {at}}}}}")
+            }
+            ExprKind::EvaluatedBetween { body, lower, upper } => {
                 write!(f, r"{{\left[ {body} \right]_{{{lower}}}^{{{upper}}}}}")
             }
             ExprKind::List(items) => {
@@ -497,17 +501,38 @@ mod tests {
     }
 
     #[test]
+    fn evaluated_at() {
+        let x = s("x");
+        let square = x.pow(Expr::integer(2));
+        let evaluated_at = Expr::evaluated_at(&square, &x, Expr::integer(-1));
+        assert_eq!(
+            evaluated_at.to_string(),
+            r"{\left. {{{x}}^{2}} \right|_{{x} = - 1}}"
+        );
+        // an atom, and the body is as written
+        assert_eq!(
+            (&x * &evaluated_at).to_string(),
+            r"{x} {\left. {{{x}}^{2}} \right|_{{x} = - 1}}"
+        );
+        assert_eq!(
+            Expr::evaluated_at(&x + &x, &x, &x).to_string(),
+            r"{\left. {x} + {x} \right|_{{x} = {x}}}"
+        );
+    }
+
+    #[test]
     fn evaluated_between_bounds() {
         let x = s("x");
         let square = x.pow(Expr::integer(2));
-        let evaluated = Expr::evaluated_between(&square, Expr::integer(-1), Expr::integer(1));
+        let evaluated_between =
+            Expr::evaluated_between(&square, Expr::integer(-1), Expr::integer(1));
         assert_eq!(
-            evaluated.to_string(),
+            evaluated_between.to_string(),
             r"{\left[ {{{x}}^{2}} \right]_{- 1}^{1}}"
         );
         // an atom, and the body is as written
         assert_eq!(
-            (&x * &evaluated).to_string(),
+            (&x * &evaluated_between).to_string(),
             r"{x} {\left[ {{{x}}^{2}} \right]_{- 1}^{1}}"
         );
         assert_eq!(

@@ -8,8 +8,14 @@ enum ExprKind {
         upper: Option<Expr>,
         body: Expr,
     },
+    /// `\left. body \right]_{variable = at}`: the value at a point.
+    EvaluatedAt {
+        body: Expr,
+        variable: Expr,
+        at: Expr,
+    },
     /// `\left[ body \right]_{lower}^{upper}`: the value between two bounds.
-    Evaluated {
+    EvaluatedBetween {
         body: Expr,
         lower: Expr,
         upper: Expr,
@@ -186,7 +192,10 @@ impl Expr {
             | ExprKind::Relation(l, r) => {
                 children.extend([l, r]);
             }
-            ExprKind::Evaluated { body, lower, upper } => children.extend([body, lower, upper]),
+            ExprKind::EvaluatedAt { body, variable, at } => children.extend([body, variable, at]),
+            ExprKind::EvaluatedBetween { body, lower, upper } => {
+                children.extend([body, lower, upper])
+            }
             ExprKind::List(items) => children.extend(items),
             ExprKind::Neg(e) | ExprKind::Sqrt(e) | ExprKind::Delimited { body: e, .. } => {
                 children.push(e)
@@ -269,6 +278,20 @@ impl Expr {
         Self::delimited(Delimiter::Angle, body.as_ref())
     }
 
+    /// `\left. body \right|_{at}`: the value of `body` at a point.
+    /// Like parentheses, it keeps `body` as given.
+    pub fn evaluated_at<T: AsRef<Self>, V: AsRef<Self>, A: AsRef<Self>>(
+        body: T,
+        variable: V,
+        at: A,
+    ) -> Self {
+        Self(std::rc::Rc::new(ExprKind::EvaluatedAt {
+            body: body.as_ref().clone(),
+            variable: variable.as_ref().clone(),
+            at: at.as_ref().clone(),
+        }))
+    }
+
     /// `\left[ body \right]_{lower}^{upper}`: the value of `body` between two bounds, as
     /// written after an integration. Like parentheses, it keeps `body` as given.
     pub fn evaluated_between<T: AsRef<Self>, L: AsRef<Self>, U: AsRef<Self>>(
@@ -276,7 +299,7 @@ impl Expr {
         lower: L,
         upper: U,
     ) -> Self {
-        Self(std::rc::Rc::new(ExprKind::Evaluated {
+        Self(std::rc::Rc::new(ExprKind::EvaluatedBetween {
             body: body.as_ref().clone(),
             lower: lower.as_ref().clone(),
             upper: upper.as_ref().clone(),

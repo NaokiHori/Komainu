@@ -14,7 +14,18 @@ and the momentum balance:
 ```
 
 The equations are nondimensionalized, where ${\mathrm{Pr}}$ and ${\mathrm{Ra}}$ are the Prandtl and Rayleigh numbers, and the temperature acts as the buoyancy in the $y$ direction (Boussinesq approximation).
-The liquid is contained in a rectangular domain, which is periodic in the $x$ direction and wall-bounded in the $y$ direction, where no-slip and no-penetration conditions are imposed on the walls.
+The liquid is contained in a rectangular domain, which is periodic in the $x$ direction and wall-bounded in the $y$ direction.
+On the walls, no-slip and no-penetration conditions:
+
+```math
+{\left. {u_i} \right|_{{y} = - 0.5}} = 0,
+```
+
+```math
+{\left. {u_i} \right|_{{y} = 0.5}} = 0,
+```
+
+are imposed.
 
 Additionally, we couple the temperature field, which is described by the advection-diffusion equation:
 
