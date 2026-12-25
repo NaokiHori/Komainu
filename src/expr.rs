@@ -35,6 +35,11 @@ enum ExprKind {
         integrand: Expr,
         variable_of_integration: Expr,
     },
+    ClosedLineIntegral {
+        domain: Option<Expr>,
+        integrand: Expr,
+        variable_of_integration: Expr,
+    },
     /// Expressions separated by commas, without parentheses: `a, b`. Meant for a place that
     /// takes several (an index `{i, k}`); anywhere else it is parenthesized.
     List(Vec<Expr>),
@@ -220,6 +225,14 @@ impl Expr {
                 children.extend(lower.iter().chain(upper.iter()));
                 children.extend([integrand, variable_of_integration]);
             }
+            ExprKind::ClosedLineIntegral {
+                domain,
+                integrand,
+                variable_of_integration,
+            } => {
+                children.extend(domain);
+                children.extend([integrand, variable_of_integration]);
+            }
             ExprKind::BigOperator {
                 lower, upper, body, ..
             } => {
@@ -374,6 +387,26 @@ impl Expr {
             integrand.as_ref(),
             variable.as_ref(),
         )
+    }
+
+    pub fn closed_line_integral<T: AsRef<Self>, U: AsRef<Self>>(integrand: T, variable: U) -> Self {
+        Self(std::rc::Rc::new(ExprKind::ClosedLineIntegral {
+            domain: None,
+            integrand: integrand.as_ref().clone(),
+            variable_of_integration: variable.as_ref().clone(),
+        }))
+    }
+
+    pub fn closed_line_integral_over<D: AsRef<Self>, T: AsRef<Self>, U: AsRef<Self>>(
+        domain: D,
+        integrand: T,
+        variable: U,
+    ) -> Self {
+        Self(std::rc::Rc::new(ExprKind::ClosedLineIntegral {
+            domain: Some(domain.as_ref().clone()),
+            integrand: integrand.as_ref().clone(),
+            variable_of_integration: variable.as_ref().clone(),
+        }))
     }
 
     fn big_operator(

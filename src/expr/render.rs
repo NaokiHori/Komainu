@@ -28,7 +28,9 @@ impl Expr {
             ExprKind::Add(_, _) | ExprKind::Sub(_, _) => precedence::ADDITIVE,
             ExprKind::Named { expr, .. } => expr.precedence(),
             ExprKind::Neg(_) => precedence::PREFIX,
-            ExprKind::Integral { .. } | ExprKind::BigOperator { .. } => precedence::BIG_OPERATOR,
+            ExprKind::Integral { .. }
+            | ExprKind::ClosedLineIntegral { .. }
+            | ExprKind::BigOperator { .. } => precedence::BIG_OPERATOR,
             // `(-x) r` is written as `-(x r)`, so it is a negation as far as parentheses go.
             ExprKind::Mul(_, _) if self.negated().is_some() => precedence::PREFIX,
             ExprKind::Mul(_, _)
@@ -178,6 +180,23 @@ impl std::fmt::Display for Expr {
                 write!(
                     f,
                     r"{{\int{lower}{upper} {integrand} d{variable_of_integration}}}"
+                )
+            }
+            ExprKind::ClosedLineIntegral {
+                domain,
+                integrand,
+                variable_of_integration,
+            } => {
+                let bound = |mark: char, e: &Option<Expr>| {
+                    e.as_ref()
+                        .map(|e| format!("{mark}{{{e}}}"))
+                        .unwrap_or_default()
+                };
+                let domain = bound('_', domain);
+                let integrand = integrand.render(PREFIX);
+                write!(
+                    f,
+                    r"{{\oint{domain} {integrand} d{variable_of_integration}}}"
                 )
             }
             ExprKind::BigOperator {
@@ -401,6 +420,18 @@ mod tests {
         assert_eq!(
             Expr::definite_integral(s("a"), s("b"), s("f"), s("x")).to_string(),
             r"{\int_{{a}}^{{b}} {f} d{x}}"
+        );
+    }
+
+    #[test]
+    fn the_two_forms_of_closed_line_integral() {
+        assert_eq!(
+            Expr::closed_line_integral(s("f"), s("x")).to_string(),
+            r"{\oint {f} d{x}}"
+        );
+        assert_eq!(
+            Expr::closed_line_integral_over(s("V"), s("f"), s("x")).to_string(),
+            r"{\oint_{{V}} {f} d{x}}"
         );
     }
 
