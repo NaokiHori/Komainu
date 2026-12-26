@@ -396,6 +396,7 @@ impl Expr {
         )
     }
 
+    /// `\oint f dx`
     pub fn closed_line_integral<T: AsRef<Self>, U: AsRef<Self>>(integrand: T, variable: U) -> Self {
         Self(std::rc::Rc::new(ExprKind::ClosedLineIntegral {
             domain: None,
@@ -404,6 +405,7 @@ impl Expr {
         }))
     }
 
+    /// `\oint_{domain} f dx`
     pub fn closed_line_integral_over<D: AsRef<Self>, T: AsRef<Self>, U: AsRef<Self>>(
         domain: D,
         integrand: T,
