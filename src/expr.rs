@@ -89,6 +89,8 @@ enum Delimiter {
     Paren,
     /// `\left\langle \right\rangle`
     Angle,
+    /// `\left| \right|`
+    VerticalBar,
 }
 
 /// Which big operator: `\sum` or `\prod`.
@@ -289,6 +291,11 @@ impl Expr {
     /// written as given and the body is not parenthesized.
     pub fn angle<T: AsRef<Self>>(body: T) -> Self {
         Self::delimited(Delimiter::Angle, body.as_ref())
+    }
+
+    /// Vertical bars: `\left| body \right|`
+    pub fn vertical_bar<T: AsRef<Self>>(body: T) -> Self {
+        Self::delimited(Delimiter::VerticalBar, body.as_ref())
     }
 
     /// `\left. body \right|_{at}`: the value of `body` at a point.

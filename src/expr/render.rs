@@ -230,6 +230,7 @@ impl std::fmt::Display for Expr {
             ExprKind::Delimited { delimiter, body } => match delimiter {
                 Delimiter::Paren => write!(f, r"\left( {body} \right)"),
                 Delimiter::Angle => write!(f, r"\left\langle {body} \right\rangle"),
+                Delimiter::VerticalBar => write!(f, r"\left| {body} \right|"),
             },
             ExprKind::Sqrt(e) => write!(f, r"{{\sqrt{{{e}}}}}"),
             ExprKind::Symbol(s) => write!(f, "{{{}}}", s.latex),
@@ -529,6 +530,13 @@ mod tests {
             Expr::angle(&k + &l).to_string(),
             r"\left\langle {k} + {l} \right\rangle"
         );
+    }
+
+    #[test]
+    fn vertical_bar() {
+        let q = s("Q");
+        let body = Expr::vertical_bar(&q);
+        assert_eq!(body.to_string(), r"\left| {Q} \right|");
     }
 
     #[test]
